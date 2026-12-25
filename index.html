@@ -1,0 +1,1841 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+<meta name="theme-color" content="#0b0f17" />
+<title>Being Powerful — 75-Day Tracker</title>
+<style>
+  :root {
+    --bg: #0b0f17;
+    --surface: #131a27;
+    --surface2: #1a2335;
+    --surface3: #222e44;
+    --border: rgba(255, 255, 255, 0.08);
+    --text: #f3f6fc;
+    --muted: #8b9bb4;
+    --accent: #f59e0b;
+    --accent-soft: rgba(245, 158, 11, 0.16);
+    --green: #10b981;
+    --green-soft: rgba(16, 185, 129, 0.16);
+    --blue: #3b82f6;
+    --blue-soft: rgba(59, 130, 246, 0.16);
+    --purple: #8b5cf6;
+    --purple-soft: rgba(139, 92, 246, 0.16);
+    --rose: #f43f5e;
+    --rose-soft: rgba(244, 63, 94, 0.16);
+    --cyan: #06b6d4;
+    --radius: 14px;
+    --safe-bottom: env(safe-area-inset-bottom, 0px);
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    -webkit-tap-highlight-color: transparent;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+  }
+
+  html, body {
+    width: 100%;
+    height: 100%;
+    height: 100dvh;
+    overflow: hidden;
+    background: var(--bg);
+    color: var(--text);
+    user-select: none;
+  }
+
+  .app-shell {
+    display: flex;
+    flex-direction: column;
+    height: 100dvh;
+    max-width: 540px;
+    margin: 0 auto;
+    background: var(--bg);
+    position: relative;
+  }
+
+  /* TOP HEADER */
+  .topbar {
+    flex: 0 0 auto;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 10px 12px 8px;
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+  }
+
+  .brand {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+  }
+
+  .brand-title {
+    font-size: 14px;
+    font-weight: 800;
+    letter-spacing: 0.4px;
+    color: var(--accent);
+    text-transform: uppercase;
+    line-height: 1.1;
+  }
+
+  .brand-sub {
+    font-size: 10.5px;
+    color: var(--muted);
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    margin-top: 2px;
+  }
+
+  .status-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    display: inline-block;
+    background: var(--muted);
+  }
+  .status-dot.saved { background: var(--green); box-shadow: 0 0 6px var(--green); }
+  .status-dot.unsaved { background: var(--accent); box-shadow: 0 0 6px var(--accent); }
+
+  .day-nav {
+    display: flex;
+    align-items: center;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 2px;
+    gap: 2px;
+  }
+
+  .day-nav button {
+    background: transparent;
+    border: none;
+    color: var(--text);
+    width: 26px;
+    height: 26px;
+    border-radius: 7px;
+    font-size: 15px;
+    font-weight: 700;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .day-nav button:active { background: var(--surface3); }
+
+  .day-pill {
+    font-size: 12px;
+    font-weight: 800;
+    padding: 0 6px;
+    white-space: nowrap;
+    cursor: pointer;
+    color: var(--text);
+  }
+
+  .top-actions {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .btn-saved-grid {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    color: var(--text);
+    font-size: 11px;
+    font-weight: 700;
+    padding: 6px 8px;
+    border-radius: 9px;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+
+  .btn-save {
+    background: var(--accent);
+    color: #0b0f17;
+    border: none;
+    font-size: 11.5px;
+    font-weight: 800;
+    padding: 7px 11px;
+    border-radius: 9px;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: transform 0.1s, background 0.2s;
+  }
+  .btn-save.is-saved {
+    background: var(--green);
+    color: #052e16;
+  }
+  .btn-save:active { transform: scale(0.95); }
+
+  /* MAIN STAGE - ZERO PAGE SCROLL */
+  .stage {
+    flex: 1 1 auto;
+    overflow: hidden;
+    position: relative;
+    padding: 10px 12px;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .tab-panel {
+    display: none;
+    flex-direction: column;
+    height: 100%;
+    gap: 8px;
+    overflow: hidden;
+  }
+  .tab-panel.active { display: flex; }
+
+  /* CARDS */
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 10px 11px;
+  }
+
+  .card-title {
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.6px;
+    color: var(--muted);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 7px;
+  }
+
+  /* OVERALL TAB */
+  .hero-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .ring-wrap {
+    position: relative;
+    width: 108px;
+    height: 108px;
+    flex-shrink: 0;
+  }
+  .ring-wrap svg { transform: rotate(-90deg); width: 100%; height: 100%; }
+  .ring-bg { fill: none; stroke: var(--surface3); stroke-width: 9; }
+  .ring-fg {
+    fill: none;
+    stroke: var(--accent);
+    stroke-width: 9;
+    stroke-linecap: round;
+    transition: stroke-dashoffset 0.35s ease, stroke 0.3s ease;
+  }
+  .ring-center {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+  }
+  .ring-pct { font-size: 24px; font-weight: 900; line-height: 1; }
+  .ring-lbl { font-size: 9.5px; color: var(--muted); font-weight: 700; margin-top: 2px; text-transform: uppercase; }
+
+  .hero-stats {
+    flex: 1;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px;
+  }
+
+  .mini-stat {
+    background: var(--surface2);
+    border-radius: 10px;
+    padding: 7px 8px;
+    border: 1px solid var(--border);
+  }
+  .mini-stat .val { font-size: 15px; font-weight: 800; line-height: 1.1; }
+  .mini-stat .lbl { font-size: 9.5px; color: var(--muted); margin-top: 2px; }
+  .pos { color: var(--green); }
+  .neg { color: var(--rose); }
+  .neu { color: var(--accent); }
+
+  .cat-bars {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .bar-item {
+    display: grid;
+    grid-template-columns: 74px 1fr 34px;
+    align-items: center;
+    gap: 8px;
+    font-size: 11.5px;
+    font-weight: 600;
+  }
+  .bar-track {
+    height: 8px;
+    background: var(--surface3);
+    border-radius: 99px;
+    overflow: hidden;
+  }
+  .bar-fill {
+    height: 100%;
+    border-radius: 99px;
+    transition: width 0.3s ease;
+  }
+  .bar-val { text-align: right; font-size: 11px; color: var(--muted); font-weight: 700; }
+
+  .spark-card {
+    flex: 1 1 auto;
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+  }
+  .spark-box {
+    flex: 1;
+    display: flex;
+    align-items: flex-end;
+    gap: 5px;
+    padding-top: 6px;
+    min-height: 60px;
+  }
+  .spark-col {
+    flex: 1;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 3px;
+    cursor: pointer;
+  }
+  .spark-bar-wrap {
+    width: 100%;
+    flex: 1;
+    display: flex;
+    align-items: flex-end;
+    background: rgba(255,255,255,0.03);
+    border-radius: 6px;
+    overflow: hidden;
+  }
+  .spark-bar {
+    width: 100%;
+    border-radius: 6px 6px 2px 2px;
+    background: var(--blue);
+    transition: height 0.3s;
+  }
+  .spark-col.current .spark-bar { background: var(--accent); }
+  .spark-lbl { font-size: 9.5px; color: var(--muted); font-weight: 700; }
+  .spark-col.current .spark-lbl { color: var(--accent); }
+
+  /* SEGMENTED CONTROLS */
+  .seg-row {
+    display: flex;
+    gap: 5px;
+    background: var(--surface2);
+    padding: 3px;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+  }
+  .seg-btn {
+    flex: 1;
+    background: transparent;
+    border: none;
+    color: var(--muted);
+    font-size: 11px;
+    font-weight: 700;
+    padding: 6px 4px;
+    border-radius: 7px;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .seg-btn.active {
+    background: var(--accent);
+    color: #0b0f17;
+  }
+  .seg-btn.active-green {
+    background: var(--green);
+    color: #052e16;
+  }
+  .seg-btn.active-purple {
+    background: var(--purple);
+    color: #fff;
+  }
+
+  /* CHECKLIST ITEMS */
+  .check-list {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-y: auto;
+    scrollbar-width: none;
+  }
+  .check-list::-webkit-scrollbar { display: none; }
+
+  .check-row {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 11px;
+    padding: 8px 10px;
+    cursor: pointer;
+    transition: border-color 0.15s, background 0.15s;
+  }
+  .check-row.done {
+    border-color: rgba(16, 185, 129, 0.45);
+    background: rgba(16, 185, 129, 0.09);
+  }
+  .chk-box {
+    width: 20px;
+    height: 20px;
+    border-radius: 6px;
+    border: 2px solid var(--muted);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 13px;
+    font-weight: 900;
+    color: transparent;
+    flex-shrink: 0;
+    transition: all 0.15s;
+  }
+  .check-row.done .chk-box {
+    background: var(--green);
+    border-color: var(--green);
+    color: #052e16;
+  }
+  .chk-body { flex: 1; min-width: 0; }
+  .chk-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 6px;
+  }
+  .chk-title { font-size: 12px; font-weight: 700; color: var(--text); }
+  .chk-meta { font-size: 10.5px; font-weight: 700; color: var(--accent); white-space: nowrap; }
+  .chk-desc { font-size: 10.5px; color: var(--muted); margin-top: 2px; line-height: 1.25; }
+
+  /* ALAG KHAYA BOX */
+  .alag-box {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 8px 10px;
+  }
+  .alag-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .alag-toggle {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    cursor: pointer;
+    font-size: 11.5px;
+    font-weight: 700;
+  }
+  .alag-inputs {
+    display: grid;
+    grid-template-columns: 1fr 66px 62px;
+    gap: 5px;
+    margin-top: 7px;
+  }
+  .alag-inputs.hidden { display: none; }
+  .inp {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    color: var(--text);
+    border-radius: 8px;
+    padding: 6px 8px;
+    font-size: 11px;
+    outline: none;
+    width: 100%;
+  }
+  .inp:focus { border-color: var(--accent); }
+
+  /* NUTRIENTS GRID */
+  .macro-grid {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 5px;
+  }
+  .macro-pill {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 6px 4px;
+    text-align: center;
+  }
+  .macro-pill .m-val { font-size: 12.5px; font-weight: 800; }
+  .macro-pill .m-tgt { font-size: 9px; color: var(--muted); }
+  .macro-pill .m-lbl { font-size: 9.5px; font-weight: 700; color: var(--accent); margin-top: 2px; }
+
+  .micro-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px;
+  }
+  .micro-chip {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 7px 9px;
+    cursor: pointer;
+    font-size: 11px;
+    font-weight: 700;
+  }
+  .micro-chip.done {
+    border-color: rgba(16, 185, 129, 0.5);
+    background: var(--green-soft);
+  }
+  .micro-sub { font-size: 9.5px; color: var(--muted); font-weight: 600; display: block; }
+
+  .water-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .water-btn {
+    background: var(--blue-soft);
+    border: 1px solid rgba(59, 130, 246, 0.35);
+    color: #93c5fd;
+    font-size: 12px;
+    font-weight: 800;
+    padding: 6px 11px;
+    border-radius: 9px;
+    cursor: pointer;
+  }
+  .water-btn:active { transform: scale(0.95); }
+
+  /* VITALITY TAB */
+  .rating-grid {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 5px;
+  }
+  .rate-btn {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 8px 2px;
+    text-align: center;
+    cursor: pointer;
+    color: var(--muted);
+    transition: all 0.15s;
+  }
+  .rate-btn .r-num { font-size: 16px; font-weight: 900; display: block; color: var(--text); }
+  .rate-btn .r-txt { font-size: 9px; font-weight: 700; margin-top: 2px; display: block; }
+  .rate-btn.sel-0 { background: rgba(100,116,139,0.3); border-color: #94a3b8; color: #fff; }
+  .rate-btn.sel-1 { background: rgba(244,63,94,0.22); border-color: var(--rose); color: #fda4af; }
+  .rate-btn.sel-2 { background: rgba(245,158,11,0.22); border-color: var(--accent); color: #fcd34d; }
+  .rate-btn.sel-3 { background: rgba(59,130,246,0.22); border-color: var(--blue); color: #93c5fd; }
+  .rate-btn.sel-4 { background: rgba(16,185,129,0.24); border-color: var(--green); color: #6ee7b7; }
+
+  .dot-matrix {
+    display: grid;
+    grid-template-columns: repeat(15, 1fr);
+    gap: 4px;
+  }
+  .m-dot {
+    aspect-ratio: 1;
+    border-radius: 4px;
+    background: var(--surface3);
+    cursor: pointer;
+    font-size: 7.5px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: rgba(255,255,255,0.45);
+    font-weight: 700;
+  }
+  .m-dot.lv0 { background: #475569; color: #fff; }
+  .m-dot.lv1 { background: #e11d48; color: #fff; }
+  .m-dot.lv2 { background: #d97706; color: #fff; }
+  .m-dot.lv3 { background: #2563eb; color: #fff; }
+  .m-dot.lv4 { background: #10b981; color: #052e16; }
+  .m-dot.curr { outline: 2px solid #fff; outline-offset: 1px; }
+
+  /* EXERCISE TOP CONTROLS */
+  .ex-meta-row {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .ex-stat-box {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 6px 9px;
+    font-size: 11px;
+    font-weight: 700;
+  }
+  .ex-stat-box input {
+    width: 48px;
+    background: var(--surface3);
+    border: none;
+    color: var(--accent);
+    font-weight: 800;
+    font-size: 12px;
+    text-align: center;
+    border-radius: 6px;
+    padding: 3px;
+  }
+
+  /* BOTTOM NAVIGATION */
+  .bottom-nav {
+    flex: 0 0 auto;
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
+    background: var(--surface);
+    border-top: 1px solid var(--border);
+    padding: 5px 4px calc(5px + var(--safe-bottom));
+  }
+  .nav-btn {
+    background: transparent;
+    border: none;
+    color: var(--muted);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+    padding: 4px 2px;
+    border-radius: 10px;
+    cursor: pointer;
+    font-size: 9.5px;
+    font-weight: 700;
+    transition: all 0.15s;
+  }
+  .nav-btn .ico { font-size: 16px; line-height: 1; }
+  .nav-btn.active {
+    color: var(--accent);
+    background: var(--accent-soft);
+  }
+
+  /* MODAL (SAVED DAYS + BACKUP) */
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(5, 8, 15, 0.82);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 100;
+    padding: 14px;
+  }
+  .modal-backdrop.open { display: flex; }
+  .modal-card {
+    width: 100%;
+    max-width: 480px;
+    max-height: 88dvh;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    overflow: hidden;
+  }
+  .modal-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .modal-head h3 { font-size: 15px; font-weight: 800; color: var(--accent); }
+  .close-btn {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    color: var(--text);
+    width: 28px;
+    height: 28px;
+    border-radius: 8px;
+    font-size: 15px;
+    cursor: pointer;
+  }
+
+  .days-grid {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 6px;
+    overflow-y: auto;
+    padding-right: 2px;
+    max-height: 44dvh;
+  }
+  .day-tile {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    padding: 6px 4px;
+    text-align: center;
+    cursor: pointer;
+  }
+  .day-tile.is-saved { border-color: var(--green); background: rgba(16,185,129,0.14); }
+  .day-tile.is-curr { outline: 2px solid var(--accent); }
+  .day-tile .dt-num { font-size: 11px; font-weight: 800; }
+  .day-tile .dt-pct { font-size: 9.5px; color: var(--muted); font-weight: 700; margin-top: 1px; }
+  .day-tile.is-saved .dt-pct { color: var(--green); }
+
+  .backup-bar {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px;
+  }
+  .b-btn {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    color: var(--text);
+    font-size: 11px;
+    font-weight: 700;
+    padding: 8px 6px;
+    border-radius: 9px;
+    cursor: pointer;
+    text-align: center;
+  }
+  .b-btn.primary { background: var(--blue-soft); border-color: rgba(59,130,246,0.4); color: #93c5fd; }
+
+  .storage-note {
+    font-size: 10px;
+    color: var(--muted);
+    background: var(--surface2);
+    padding: 7px 9px;
+    border-radius: 8px;
+    line-height: 1.35;
+  }
+
+  /* TOAST */
+  .toast {
+    position: fixed;
+    top: 58px;
+    left: 50%;
+    transform: translateX(-50%) translateY(-14px);
+    background: var(--green);
+    color: #052e16;
+    font-size: 12px;
+    font-weight: 800;
+    padding: 8px 16px;
+    border-radius: 99px;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.45);
+    opacity: 0;
+    pointer-events: none;
+    transition: all 0.25s ease;
+    z-index: 200;
+    white-space: nowrap;
+  }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+</style>
+</head>
+<body>
+<div class="app-shell">
+  <!-- TOP HEADER -->
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-title">Being Powerful</div>
+      <div class="brand-sub">
+        <span id="statusDot" class="status-dot"></span>
+        <span id="statusText">Not saved yet</span>
+      </div>
+    </div>
+
+    <div class="day-nav">
+      <button id="prevDayBtn" aria-label="Previous Day">&lsaquo;</button>
+      <div id="dayPill" class="day-pill">Day 1 / 75</div>
+      <button id="nextDayBtn" aria-label="Next Day">&rsaquo;</button>
+    </div>
+
+    <div class="top-actions">
+      <button id="openSavedBtn" class="btn-saved-grid">0/75</button>
+      <button id="saveDayBtn" class="btn-save">Save Day</button>
+    </div>
+  </header>
+
+  <!-- MAIN STAGE -->
+  <main class="stage">
+    <!-- TAB 1: OVERALL -->
+    <section id="tab-overall" class="tab-panel active">
+      <div class="card">
+        <div class="card-title">
+          <span>Overall Day Cover &amp; Improvement</span>
+          <span id="dayWeekdayBadge" style="color:var(--accent)">Mon &bull; Egg Day</span>
+        </div>
+        <div class="hero-row">
+          <div class="ring-wrap">
+            <svg viewBox="0 0 100 100">
+              <circle class="ring-bg" cx="50" cy="50" r="42" />
+              <circle id="ringFg" class="ring-fg" cx="50" cy="50" r="42" stroke-dasharray="263.89" stroke-dashoffset="263.89" />
+            </svg>
+            <div class="ring-center">
+              <div id="overallPct" class="ring-pct">0%</div>
+              <div class="ring-lbl">Day Cover</div>
+            </div>
+          </div>
+          <div class="hero-stats">
+            <div class="mini-stat">
+              <div id="improvVal" class="val neu">--</div>
+              <div class="lbl">vs Prev Day</div>
+            </div>
+            <div class="mini-stat">
+              <div id="streakVal" class="val pos">0 d</div>
+              <div class="lbl">Saved Streak</div>
+            </div>
+            <div class="mini-stat">
+              <div id="kcalQuick" class="val">0</div>
+              <div class="lbl">Kcal / 1950</div>
+            </div>
+            <div class="mini-stat">
+              <div id="protQuick" class="val pos">0g</div>
+              <div class="lbl">Prot / 148g</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title"><span>Section Progress</span><span id="savedAtLabel" style="font-size:10px;color:var(--muted)"></span></div>
+        <div class="cat-bars">
+          <div class="bar-item">
+            <span>Diet</span>
+            <div class="bar-track"><div id="barDiet" class="bar-fill" style="width:0%;background:var(--accent)"></div></div>
+            <span id="pctDiet" class="bar-val">0%</span>
+          </div>
+          <div class="bar-item">
+            <span>Nutrients</span>
+            <div class="bar-track"><div id="barMicro" class="bar-fill" style="width:0%;background:var(--cyan)"></div></div>
+            <span id="pctMicro" class="bar-val">0%</span>
+          </div>
+          <div class="bar-item">
+            <span>Exercise</span>
+            <div class="bar-track"><div id="barEx" class="bar-fill" style="width:0%;background:var(--blue)"></div></div>
+            <span id="pctEx" class="bar-val">0%</span>
+          </div>
+          <div class="bar-item">
+            <span>Vitality</span>
+            <div class="bar-track"><div id="barVit" class="bar-fill" style="width:0%;background:var(--rose)"></div></div>
+            <span id="pctVit" class="bar-val">0%</span>
+          </div>
+          <div class="bar-item">
+            <span>Habits</span>
+            <div class="bar-track"><div id="barHab" class="bar-fill" style="width:0%;background:var(--green)"></div></div>
+            <span id="pctHab" class="bar-val">0%</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="card spark-card">
+        <div class="card-title">
+          <span>Last 7 Days Trend (Tap day to open)</span>
+          <span id="avg7Val" style="color:var(--blue)">7d Avg: 0%</span>
+        </div>
+        <div id="sparkBox" class="spark-box"></div>
+      </div>
+    </section>
+
+    <!-- TAB 2: DIET -->
+    <section id="tab-diet" class="tab-panel">
+      <div class="seg-row" id="dietModeSeg">
+        <button class="seg-btn" data-mode="egg">Egg Day (M/W/Th/F)</button>
+        <button class="seg-btn" data-mode="veg">Pure Veg</button>
+        <button class="seg-btn" data-mode="ekadashi">Ekadashi</button>
+      </div>
+
+      <div class="seg-row" id="dietCycleSeg">
+        <button class="seg-btn" data-cycle="0">Cycle 1 (Besan)</button>
+        <button class="seg-btn" data-cycle="1">Cycle 2 (Oats)</button>
+        <button class="seg-btn" data-cycle="2">Cycle 3 (Moong)</button>
+      </div>
+
+      <div id="mealList" class="check-list"></div>
+
+      <div class="alag-box">
+        <div class="alag-top">
+          <div id="alagToggle" class="alag-toggle">
+            <div id="alagChk" class="chk-box" style="width:18px;height:18px;font-size:11px;">✓</div>
+            <span>Alag Khaya (Diet se alag?)</span>
+          </div>
+          <span id="dietTotalBadge" style="font-size:11px;font-weight:800;color:var(--green)">0 kcal | 0g P</span>
+        </div>
+        <div id="alagInputs" class="alag-inputs hidden">
+          <input id="alagFood" class="inp" type="text" placeholder="Kya alag khaya?" />
+          <input id="alagKcal" class="inp" type="number" placeholder="+Kcal" />
+          <input id="alagProt" class="inp" type="number" placeholder="+Prot" />
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: NUTRIENTS -->
+    <section id="tab-nutrients" class="tab-panel">
+      <div class="card">
+        <div class="card-title"><span>Live Macros (Synced from Diet)</span><span id="macroPctLbl" style="color:var(--accent)">0%</span></div>
+        <div class="macro-grid">
+          <div class="macro-pill"><div id="mKcal" class="m-val">0</div><div class="m-tgt">/1950</div><div class="m-lbl">Kcal</div></div>
+          <div class="macro-pill"><div id="mProt" class="m-val" style="color:var(--green)">0g</div><div class="m-tgt">/148g</div><div class="m-lbl">Protein</div></div>
+          <div class="macro-pill"><div id="mCarb" class="m-val" style="color:var(--blue)">0g</div><div class="m-tgt">/215g</div><div class="m-lbl">Carbs</div></div>
+          <div class="macro-pill"><div id="mFat" class="m-val" style="color:var(--accent)">0g</div><div class="m-tgt">/58g</div><div class="m-lbl">Fat</div></div>
+          <div class="macro-pill"><div id="mFib" class="m-val" style="color:var(--purple)">0g</div><div class="m-tgt">/30g</div><div class="m-lbl">Fiber</div></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title"><span>Water Intake (Target 4.0L)</span><span id="waterValLbl" style="color:var(--cyan);font-size:12px;">0.0 L</span></div>
+        <div class="water-row">
+          <button id="waterMinus" class="water-btn">-0.25L</button>
+          <div class="bar-track" style="flex:1;height:12px;"><div id="waterBar" class="bar-fill" style="width:0%;background:var(--cyan)"></div></div>
+          <button id="waterPlus" class="water-btn">+0.25L</button>
+        </div>
+      </div>
+
+      <div class="card" style="flex:1;display:flex;flex-direction:column;min-height:0;">
+        <div class="card-title"><span>Micronutrients &amp; Essentials (Tap to tick)</span><span id="microCountLbl">0/8</span></div>
+        <div id="microGrid" class="micro-grid" style="overflow-y:auto;"></div>
+      </div>
+    </section>
+
+    <!-- TAB 4: EXERCISE -->
+    <section id="tab-exercise" class="tab-panel">
+      <div class="seg-row" id="exSplitSeg">
+        <button class="seg-btn" data-split="0">Chest+Tri</button>
+        <button class="seg-btn" data-split="1">Back+Bi</button>
+        <button class="seg-btn" data-split="2">Legs+Sh</button>
+        <button class="seg-btn" data-split="3">Recovery</button>
+      </div>
+
+      <div class="ex-meta-row">
+        <div class="ex-stat-box">
+          <span>Bag Weight (kg)</span>
+          <input id="bagWeightInp" type="number" min="0" max="40" step="1" value="8" />
+        </div>
+        <div id="stepsToggleBox" class="ex-stat-box" style="cursor:pointer;">
+          <span>10k Steps</span>
+          <span id="stepsStatus" style="color:var(--muted)">Pending</span>
+        </div>
+      </div>
+
+      <div id="exList" class="check-list"></div>
+    </section>
+
+    <!-- TAB 5: VITALITY (MORNING ERECTION DAY-BY-DAY) -->
+    <section id="tab-vitality" class="tab-panel">
+      <div class="card">
+        <div class="card-title">
+          <span>Morning Erection — Day-by-Day</span>
+          <span id="vitTodayLbl" style="color:var(--rose)">Not Logged</span>
+        </div>
+        <div class="rating-grid" id="vitRatingGrid">
+          <button class="rate-btn" data-lv="0"><span class="r-num">0</span><span class="r-txt">None</span></button>
+          <button class="rate-btn" data-lv="1"><span class="r-num">1</span><span class="r-txt">Weak</span></button>
+          <button class="rate-btn" data-lv="2"><span class="r-num">2</span><span class="r-txt">Medium</span></button>
+          <button class="rate-btn" data-lv="3"><span class="r-num">3</span><span class="r-txt">Strong</span></button>
+          <button class="rate-btn" data-lv="4"><span class="r-num">4</span><span class="r-txt">Rock</span></button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">
+          <span>Vitality Boosters (Tap to tick)</span>
+          <span id="vitStatsLbl" style="color:var(--green)">7d Avg: -- | Strong+: 0d</span>
+        </div>
+        <div id="vitFactorsGrid" class="micro-grid"></div>
+      </div>
+
+      <div class="card" style="flex:1;display:flex;flex-direction:column;min-height:0;">
+        <div class="card-title">
+          <span>75-Day Morning Vitality Matrix (Tap any day)</span>
+          <span style="font-size:9.5px;color:var(--muted)">0=Gray 1=Red 2=Org 3=Blue 4=Grn</span>
+        </div>
+        <div id="vitMatrix" class="dot-matrix" style="overflow-y:auto;"></div>
+      </div>
+    </section>
+
+    <!-- TAB 6: HABITS -->
+    <section id="tab-habits" class="tab-panel">
+      <div class="card" style="padding:8px 10px;">
+        <div class="card-title" style="margin-bottom:4px;"><span>Looks, Study &amp; Discipline</span><span id="habCountLbl" style="color:var(--green)">0/8</span></div>
+      </div>
+      <div id="habitsList" class="check-list"></div>
+      <div class="card" style="padding:8px 10px;">
+        <input id="dailyNoteInp" class="inp" type="text" placeholder="Aaj ka 1-line reflection ya win likhein..." />
+      </div>
+    </section>
+  </main>
+
+  <!-- BOTTOM NAV -->
+  <nav class="bottom-nav">
+    <button class="nav-btn active" data-tab="overall"><span class="ico">◎</span><span>Overall</span></button>
+    <button class="nav-btn" data-tab="diet"><span class="ico">🥗</span><span>Diet</span></button>
+    <button class="nav-btn" data-tab="nutrients"><span class="ico">⚡</span><span>Micros</span></button>
+    <button class="nav-btn" data-tab="exercise"><span class="ico">💪</span><span>Exercise</span></button>
+    <button class="nav-btn" data-tab="vitality"><span class="ico">🔥</span><span>Vitality</span></button>
+    <button class="nav-btn" data-tab="habits"><span class="ico">🛡️</span><span>Habits</span></button>
+  </nav>
+</div>
+
+<!-- SAVED DAYS & BACKUP MODAL -->
+<div id="savedModal" class="modal-backdrop">
+  <div class="modal-card">
+    <div class="modal-head">
+      <h3>75-Day Saved Progress (<span id="modalSavedCount">0</span>/75)</h3>
+      <button id="closeSavedBtn" class="close-btn">&times;</button>
+    </div>
+    <div id="daysGrid" class="days-grid"></div>
+    <div class="backup-bar">
+      <button id="exportJsonBtn" class="b-btn primary">Download Backup (.json)</button>
+      <button id="importJsonBtn" class="b-btn">Restore Backup (.json)</button>
+      <button id="copyBackupBtn" class="b-btn">Copy Backup Code</button>
+      <button id="pasteBackupBtn" class="b-btn">Paste Backup Code</button>
+    </div>
+    <input id="importFileInp" type="file" accept=".json,application/json" style="display:none" />
+    <div class="storage-note" id="storageStatusNote">
+      Dual-Storage Active (LocalStorage + IndexedDB). Har Save par permanent phone/browser storage mein save hota hai.
+    </div>
+  </div>
+</div>
+
+<div id="toast" class="toast">Day Saved ✓</div>
+
+<script>
+(function() {
+  const STORAGE_KEY = 'being_powerful_75_v2';
+  const IDB_NAME = 'BeingPowerfulDB';
+  const IDB_STORE = 'trackerState';
+  const WEEKDAYS = ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
+  const EGG_DAYS = [0, 2, 3, 4]; // Mon, Wed, Thu, Fri
+
+  // 3-Day Diet Data (Pure Veg & Egg Day Swaps & Ekadashi)
+  const DIET_CYCLES = [
+    {
+      name: 'Cycle 1',
+      veg: [
+        { id:'bf', name:'Breakfast', desc:'60g Besan + 100g Low-Fat Paneer Chilla + 250ml Double-Toned Milk', kcal:597, p:44, c:56, f:22, fib:7.5 },
+        { id:'ln', name:'Lunch', desc:'60g Soya Chunks + 75g Atta (2-3 Roti) + 150g Dahi + Salad', kcal:602, p:46.5, c:85, f:9, fib:16 },
+        { id:'pw', name:'Pre-Workout', desc:'1 Banana (100g) + 40g Roasted Chana', kcal:238, p:9, c:46, f:2, fib:7.5 },
+        { id:'dn', name:'Dinner', desc:'115g Low-Fat Paneer + 35g Soya Chunks stir-fry + 15g Pumpkin Seeds', kcal:505, p:49, c:25, f:22, fib:6 }
+      ],
+      egg: [
+        { id:'bf', name:'Breakfast (Egg Day)', desc:'3 Whole Eggs Bhurji/Boiled + 45g Besan Chilla + 250ml Milk', kcal:585, p:43, c:44, f:25, fib:5.5 },
+        { id:'ln', name:'Lunch', desc:'60g Soya Chunks + 75g Atta (2-3 Roti) + 150g Dahi + Salad', kcal:602, p:46.5, c:85, f:9, fib:16 },
+        { id:'pw', name:'Pre-Workout', desc:'1 Banana (100g) + 40g Roasted Chana', kcal:238, p:9, c:46, f:2, fib:7.5 },
+        { id:'dn', name:'Dinner', desc:'115g Low-Fat Paneer + 35g Soya Chunks stir-fry + 15g Pumpkin Seeds', kcal:505, p:49, c:25, f:22, fib:6 }
+      ]
+    },
+    {
+      name: 'Cycle 2',
+      veg: [
+        { id:'bf', name:'Breakfast', desc:'50g Oats + 300ml Milk + 10g Almonds + 100g Low-Fat Paneer', kcal:573, p:40, c:53, f:22, fib:6.5 },
+        { id:'ln', name:'Lunch', desc:'60g Moong Dal + 150g Firm Tofu + 60g Raw Rice + Salad', kcal:692, p:42.5, c:92, f:17.5, fib:11.5 },
+        { id:'pw', name:'Pre-Workout', desc:'1 Banana (100g) + 150g Low-Fat Hung Curd', kcal:205, p:13, c:29, f:4, fib:2.6 },
+        { id:'dn', name:'Dinner', desc:'85g Soya Chunks Masala Stir-Fry + 200ml Haldi Milk', kcal:480, p:52.5, c:43.5, f:11, fib:12 }
+      ],
+      egg: [
+        { id:'bf', name:'Breakfast (Egg Day)', desc:'50g Oats + 300ml Milk + 3 Whole Boiled/Scrambled Eggs', kcal:570, p:39, c:49, f:23, fib:6 },
+        { id:'ln', name:'Lunch', desc:'60g Moong Dal + 150g Firm Tofu + 60g Raw Rice + Salad', kcal:692, p:42.5, c:92, f:17.5, fib:11.5 },
+        { id:'pw', name:'Pre-Workout', desc:'1 Banana (100g) + 150g Low-Fat Hung Curd', kcal:205, p:13, c:29, f:4, fib:2.6 },
+        { id:'dn', name:'Dinner', desc:'85g Soya Chunks Masala Stir-Fry + 200ml Haldi Milk', kcal:480, p:52.5, c:43.5, f:11, fib:12 }
+      ]
+    },
+    {
+      name: 'Cycle 3',
+      veg: [
+        { id:'bf', name:'Breakfast', desc:'70g Moong Dal Chilla + 115g Low-Fat Paneer Stuffing', kcal:519, p:43, c:50.5, f:16, fib:11.5 },
+        { id:'ln', name:'Lunch', desc:'50g Kala Chana/Rajma + 45g Soya + 70g Atta + 150g Dahi', kcal:703, p:48.5, c:106, f:10, fib:20 },
+        { id:'pw', name:'Pre-Workout', desc:'1 Banana (100g) + 15g Roasted Peanuts', kcal:175, p:5, c:26, f:8, fib:4 },
+        { id:'dn', name:'Dinner', desc:'100g Low-Fat Paneer Tikka + 30g Soya + 15g Pumpkin Seeds + 250ml Milk', kcal:554, p:51.5, c:33, f:25, fib:5.5 }
+      ],
+      egg: [
+        { id:'bf', name:'Breakfast (Egg Day)', desc:'50g Moong Dal Chilla + 3 Whole Eggs + 50g Low-Fat Paneer', kcal:530, p:44, c:38, f:21, fib:8.5 },
+        { id:'ln', name:'Lunch', desc:'50g Kala Chana/Rajma + 45g Soya + 70g Atta + 150g Dahi', kcal:703, p:48.5, c:106, f:10, fib:20 },
+        { id:'pw', name:'Pre-Workout', desc:'1 Banana (100g) + 15g Roasted Peanuts', kcal:175, p:5, c:26, f:8, fib:4 },
+        { id:'dn', name:'Dinner', desc:'100g Low-Fat Paneer Tikka + 30g Soya + 15g Pumpkin Seeds + 250ml Milk', kcal:554, p:51.5, c:33, f:25, fib:5.5 }
+      ]
+    }
+  ];
+
+  const EKADASHI_MEALS = [
+    { id:'bf', name:'Phalahar Morning', desc:'250ml Milk + 150g Low-Fat Paneer + Fruits / Almonds', kcal:450, p:34, c:28, f:20, fib:4 },
+    { id:'ln', name:'Phalahar Lunch', desc:'Sabudana/Kuttu/Singhara + 200g Dahi + Roasted Peanuts', kcal:520, p:18, c:78, f:15, fib:5 },
+    { id:'pw', name:'Evening Snack', desc:'1 Banana + Makhana (30g) roasted', kcal:220, p:5, c:44, f:2, fib:4 },
+    { id:'dn', name:'Phalahar Dinner', desc:'150g Low-Fat Paneer Bhurji (Sendha Namak) + 250ml Milk', kcal:440, p:36, c:18, f:22, fib:2 }
+  ];
+
+  const MICROS = [
+    { id:'zn', name:'Zinc (17mg)', sub:'Seeds, Soya, Dairy' },
+    { id:'mg', name:'Magnesium (440mg)', sub:'Soya, Oats, Nuts' },
+    { id:'fe', name:'Iron (19mg)', sub:'Soya, Chana + Nimbu' },
+    { id:'ca', name:'Calcium (1000mg)', sub:'Milk, Dahi, Paneer' },
+    { id:'k', name:'Potassium (3500mg)', sub:'Banana, Dal, Soya' },
+    { id:'b12', name:'Vit B12 (2.4mcg)', sub:'Dairy / Eggs' },
+    { id:'sun', name:'Morning Sun (15m)', sub:'Natural Vitamin D' },
+    { id:'alsi', name:'Alsi / Chia (1 tbsp)', sub:'Omega-3 Brain/Heart' }
+  ];
+
+  const EX_SPLITS = [
+    {
+      title: 'Chest + Triceps (Push + Plyo)',
+      items: [
+        { id:'e1', name:'Plyo Explosive Push-ups', desc:'3 x 5 reps (90s rest, max power)' },
+        { id:'e2', name:'Decline Push-ups (Backpack)', desc:'4 x 8-12 reps (Upper chest V-taper)' },
+        { id:'e3', name:'Slow Regular + Archer Push-ups', desc:'3 x 12 + 3 x 8/side (3s slow down)' },
+        { id:'e4', name:'Diamond Push-ups + Overhead Ext', desc:'3 x 10 + 3 x 15 (Backpack Triceps)' },
+        { id:'e5', name:'Stamina Finisher (12 min)', desc:'Jump rope / Shadowboxing / Stairs' }
+      ]
+    },
+    {
+      title: 'Back + Biceps (Pull + Width)',
+      items: [
+        { id:'e1', name:'Pull-ups / Bedsheet Rows', desc:'4 x max clean reps (Wide lats)' },
+        { id:'e2', name:'Single-Arm Heavy Bag Rows', desc:'4 x 10-12 / arm (Pull to hip)' },
+        { id:'e3', name:'Towel Face Pulls + Superman', desc:'3 x 15 + 3 x 15 (Posture + Rear delt)' },
+        { id:'e4', name:'Backpack Curls + Hammer Curls', desc:'3 x 12 + 3 x 15 (Biceps + Forearms)' },
+        { id:'e5', name:'Core Finisher', desc:'Hollow Plank 3x50s + Leg Raises 3x15' }
+      ]
+    },
+    {
+      title: 'Legs + Shoulders (Plyo + Broad)',
+      items: [
+        { id:'e1', name:'Squat / Broad Jumps (Plyo)', desc:'4 x 5 reps (2m full rest)' },
+        { id:'e2', name:'Bag Bulgarian Split Squats', desc:'4 x 10 / leg (Quad + Glute)' },
+        { id:'e3', name:'Hip Thrusts + Slow Squats', desc:'3 x 12/leg + 3 x 15 + Calf Raises' },
+        { id:'e4', name:'Pike Push-ups + Side Raises', desc:'4 x 10 + 4 x 18 (V-taper delts)' },
+        { id:'e5', name:'HIIT Stamina (10-12 min)', desc:'30s High Knees/Burpees + 60s walk' }
+      ]
+    },
+    {
+      title: 'Sunday Active Recovery',
+      items: [
+        { id:'e1', name:'30 Min Outdoor Walk', desc:'Easy Zone-2 blood flow walk' },
+        { id:'e2', name:'Hip & Shoulder Mobility', desc:'15 min full body stretching' },
+        { id:'e3', name:'Reverse Kegels + Deep Breathing', desc:'10 min pelvic floor relaxation' },
+        { id:'e4', name:'Full Nervous System Rest', desc:'No heavy lifting, prep for week' }
+      ]
+    }
+  ];
+
+  const VIT_FACTORS = [
+    { id:'sleep', name:'7.5-9h Deep Sleep', sub:'Peak Testosterone' },
+    { id:'noporn', name:'Zero Porn / No Grip', sub:'Arousal Reset' },
+    { id:'rkegel', name:'Reverse Kegels', sub:'Timing Control' },
+    { id:'nitrate', name:'Beetroot / Greens', sub:'Nitric Oxide Flow' }
+  ];
+
+  const HABITS = [
+    { id:'spf', name:'Morning SPF 50 + Face Wash', desc:'De-tan & UV protection (2 fingers)' },
+    { id:'nightsk', name:'Night Serum + Body Lotion', desc:'Niacinamide / Lactic Acid routine' },
+    { id:'study1', name:'Deep Study Block (50/10 x 2)', desc:'Phone in another room, zero distraction' },
+    { id:'recall', name:'Active Recall Revision', desc:'Close book & explain from memory' },
+    { id:'sleep8', name:'7.5 - 9 Hours Sleep', desc:'Hormones, skin glow & recovery' },
+    { id:'noporn', name:'Zero Porn & Clean Discipline', desc:'Mental clarity & vitality' },
+    { id:'steps', name:'8,000 - 10,000 Daily Steps', desc:'Fat loss & vascular health' },
+    { id:'promise', name:'Kept Promises to Myself', desc:'Quiet confidence & self-mastery' }
+  ];
+
+  // App State
+  let state = {
+    currentDay: 1,
+    days: {}
+  };
+  let activeTab = 'overall';
+  let idbInstance = null;
+
+  function getDefaultDay(dayNum) {
+    const wdIdx = (dayNum - 1) % 7; // 0=Mon ... 6=Sun
+    const isEgg = EGG_DAYS.includes(wdIdx);
+    const defaultSplit = wdIdx === 6 ? 3 : (wdIdx % 3);
+    return {
+      day: dayNum,
+      dietMode: isEgg ? 'egg' : 'veg',
+      dietCycle: (dayNum - 1) % 3,
+      meals: {},
+      alag: { on: false, food: '', kcal: '', prot: '' },
+      micros: {},
+      water: 0,
+      exSplit: defaultSplit,
+      exDone: {},
+      bagWeight: 8,
+      steps10k: false,
+      erection: null, // 0..4
+      vitFactors: {},
+      habits: {},
+      note: '',
+      saved: false,
+      dirty: false,
+      savedAt: null
+    };
+  }
+
+  function getDayData(dayNum) {
+    if (!state.days[dayNum]) {
+      state.days[dayNum] = getDefaultDay(dayNum);
+    }
+    return state.days[dayNum];
+  }
+
+  // Dual Storage: IndexedDB + localStorage
+  function initIDB() {
+    return new Promise((resolve) => {
+      if (!window.indexedDB) { resolve(null); return; }
+      try {
+        const req = indexedDB.open(IDB_NAME, 1);
+        req.onupgradeneeded = (e) => {
+          const db = e.target.result;
+          if (!db.objectStoreNames.contains(IDB_STORE)) {
+            db.createObjectStore(IDB_STORE);
+          }
+        };
+        req.onsuccess = (e) => { idbInstance = e.target.result; resolve(idbInstance); };
+        req.onerror = () => resolve(null);
+      } catch(e) { resolve(null); }
+    });
+  }
+
+  function writeIDB(dataObj) {
+    if (!idbInstance) return;
+    try {
+      const tx = idbInstance.transaction(IDB_STORE, 'readwrite');
+      tx.objectStore(IDB_STORE).put(JSON.stringify(dataObj), STORAGE_KEY);
+    } catch(e) {}
+  }
+
+  function readIDB() {
+    return new Promise((resolve) => {
+      if (!idbInstance) { resolve(null); return; }
+      try {
+        const tx = idbInstance.transaction(IDB_STORE, 'readonly');
+        const req = tx.objectStore(IDB_STORE).get(STORAGE_KEY);
+        req.onsuccess = () => resolve(req.result ? JSON.parse(req.result) : null);
+        req.onerror = () => resolve(null);
+      } catch(e) { resolve(null); }
+    });
+  }
+
+  function persistState() {
+    let lsOk = false;
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      lsOk = true;
+    } catch(e) {}
+    writeIDB(state);
+    const noteEl = document.getElementById('storageStatusNote');
+    if (noteEl) {
+      noteEl.textContent = lsOk
+        ? 'Dual-Storage Active (LocalStorage + IndexedDB). Data is permanently saved in this browser.'
+        : 'IndexedDB / Memory mode active. Use "Download Backup" or open in Chrome/hosted link for permanent phone storage.';
+    }
+  }
+
+  async function loadInitialState() {
+    let loaded = null;
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (raw) loaded = JSON.parse(raw);
+    } catch(e) {}
+    await initIDB();
+    if (!loaded) {
+      const idbData = await readIDB();
+      if (idbData) loaded = idbData;
+    }
+    if (loaded && typeof loaded === 'object' && loaded.days) {
+      state = loaded;
+      if (!state.currentDay || state.currentDay < 1 || state.currentDay > 75) state.currentDay = 1;
+    }
+  }
+
+  // Calculations
+  function getMealsForDay(d) {
+    if (d.dietMode === 'ekadashi') return EKADASHI_MEALS;
+    const cyc = DIET_CYCLES[d.dietCycle] || DIET_CYCLES[0];
+    return d.dietMode === 'egg' ? cyc.egg : cyc.veg;
+  }
+
+  function calcMacros(d) {
+    const meals = getMealsForDay(d);
+    let kcal = 0, p = 0, c = 0, f = 0, fib = 0, doneCount = 0;
+    meals.forEach(m => {
+      if (d.meals[m.id]) {
+        kcal += m.kcal; p += m.p; c += m.c; f += m.f; fib += m.fib;
+        doneCount++;
+      }
+    });
+    if (d.alag && d.alag.on) {
+      kcal += Number(d.alag.kcal) || 0;
+      p += Number(d.alag.prot) || 0;
+    }
+    return { kcal: Math.round(kcal), p: Math.round(p * 10)/10, c: Math.round(c), f: Math.round(f), fib: Math.round(fib * 10)/10, doneCount, total: meals.length };
+  }
+
+  function calcDayStats(dayNum) {
+    const d = getDayData(dayNum);
+    const mac = calcMacros(d);
+    const dietPct = Math.round((mac.doneCount / mac.total) * 100);
+
+    const microDone = MICROS.filter(m => d.micros[m.id]).length;
+    const waterScore = Math.min(d.water / 4.0, 1);
+    const microPct = Math.round(((microDone + waterScore * 2) / (MICROS.length + 2)) * 100);
+
+    const exList = (EX_SPLITS[d.exSplit] || EX_SPLITS[0]).items;
+    const exDone = exList.filter(e => d.exDone[e.id]).length + (d.steps10k ? 1 : 0);
+    const exPct = Math.round((exDone / (exList.length + 1)) * 100);
+
+    const vitLogged = d.erection !== null && d.erection !== undefined ? 1 : 0;
+    const vitF = VIT_FACTORS.filter(v => d.vitFactors[v.id]).length;
+    const vitPct = Math.round(((vitLogged * 2 + vitF) / (2 + VIT_FACTORS.length)) * 100);
+
+    const habDone = HABITS.filter(h => d.habits[h.id]).length;
+    const habPct = Math.round((habDone / HABITS.length) * 100);
+
+    // Weighted overall %
+    const overall = Math.round(dietPct * 0.25 + microPct * 0.15 + exPct * 0.25 + vitPct * 0.15 + habPct * 0.20);
+    return { overall, dietPct, microPct, exPct, vitPct, habPct, mac, microDone, habDone };
+  }
+
+  function countSavedDays() {
+    let n = 0;
+    for (let i = 1; i <= 75; i++) {
+      if (state.days[i] && state.days[i].saved) n++;
+    }
+    return n;
+  }
+
+  function calcStreak() {
+    let s = 0;
+    for (let i = state.currentDay; i >= 1; i--) {
+      if (state.days[i] && state.days[i].saved) s++;
+      else if (i < state.currentDay) break;
+    }
+    return s;
+  }
+
+  function showToast(msg) {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    clearTimeout(t._timer);
+    t._timer = setTimeout(() => t.classList.remove('show'), 2200);
+  }
+
+  function markDirty() {
+    const d = getDayData(state.currentDay);
+    d.dirty = true;
+    persistState();
+    renderAll();
+  }
+
+  // SAVE DAY ACTION
+  function saveCurrentDay() {
+    const d = getDayData(state.currentDay);
+    d.saved = true;
+    d.dirty = false;
+    const now = new Date();
+    d.savedAt = now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+    persistState();
+    const st = calcDayStats(state.currentDay);
+    renderAll();
+    showToast(`Day ${state.currentDay} Saved ✓ — ${st.overall}% Cover`);
+  }
+
+  // RENDER FUNCTIONS
+  function renderHeader() {
+    const d = getDayData(state.currentDay);
+    document.getElementById('dayPill').textContent = `Day ${state.currentDay} / 75`;
+    document.getElementById('openSavedBtn').textContent = `${countSavedDays()}/75`;
+
+    const dot = document.getElementById('statusDot');
+    const txt = document.getElementById('statusText');
+    const saveBtn = document.getElementById('saveDayBtn');
+
+    if (d.saved && !d.dirty) {
+      dot.className = 'status-dot saved';
+      txt.textContent = `Saved ✓ ${d.savedAt || ''}`;
+      saveBtn.className = 'btn-save is-saved';
+      saveBtn.textContent = 'Saved ✓';
+    } else if (d.saved && d.dirty) {
+      dot.className = 'status-dot unsaved';
+      txt.textContent = 'Unsaved edits';
+      saveBtn.className = 'btn-save';
+      saveBtn.textContent = 'Save Day';
+    } else {
+      dot.className = 'status-dot unsaved';
+      txt.textContent = 'Draft (Tap Save)';
+      saveBtn.className = 'btn-save';
+      saveBtn.textContent = 'Save Day';
+    }
+  }
+
+  function renderOverall() {
+    const d = getDayData(state.currentDay);
+    const st = calcDayStats(state.currentDay);
+    const wd = WEEKDAYS[(state.currentDay - 1) % 7];
+    const modeLabel = d.dietMode === 'egg' ? 'Egg Day' : (d.dietMode === 'ekadashi' ? 'Ekadashi' : 'Pure Veg');
+    document.getElementById('dayWeekdayBadge').textContent = `${wd} • ${modeLabel}`;
+
+    // Ring
+    const circ = 263.89;
+    const offset = circ - (st.overall / 100) * circ;
+    const fg = document.getElementById('ringFg');
+    fg.style.strokeDashoffset = offset;
+    fg.style.stroke = st.overall >= 80 ? 'var(--green)' : (st.overall >= 50 ? 'var(--accent)' : 'var(--blue)');
+    document.getElementById('overallPct').textContent = `${st.overall}%`;
+
+    // Improvement vs previous day
+    const impEl = document.getElementById('improvVal');
+    if (state.currentDay > 1) {
+      const prevSt = calcDayStats(state.currentDay - 1);
+      const diff = st.overall - prevSt.overall;
+      impEl.textContent = (diff >= 0 ? `+${diff}%` : `${diff}%`);
+      impEl.className = 'val ' + (diff > 0 ? 'pos' : (diff < 0 ? 'neg' : 'neu'));
+    } else {
+      impEl.textContent = 'Day 1';
+      impEl.className = 'val neu';
+    }
+
+    document.getElementById('streakVal').textContent = `${calcStreak()} d`;
+    document.getElementById('kcalQuick').textContent = st.mac.kcal;
+    document.getElementById('protQuick').textContent = `${st.mac.p}g`;
+    document.getElementById('savedAtLabel').textContent = d.saved ? `Saved ${d.savedAt || ''}` : 'Unsaved';
+
+    // Category bars
+    const setBar = (idB, idP, val) => {
+      document.getElementById(idB).style.width = `${val}%`;
+      document.getElementById(idP).textContent = `${val}%`;
+    };
+    setBar('barDiet', 'pctDiet', st.dietPct);
+    setBar('barMicro', 'pctMicro', st.microPct);
+    setBar('barEx', 'pctEx', st.exPct);
+    setBar('barVit', 'pctVit', st.vitPct);
+    setBar('barHab', 'pctHab', st.habPct);
+
+    // 7-day sparkline
+    const sparkBox = document.getElementById('sparkBox');
+    sparkBox.innerHTML = '';
+    const endDay = Math.max(7, state.currentDay);
+    const startDay = Math.max(1, endDay - 6);
+    let sum7 = 0, cnt7 = 0;
+    for (let i = startDay; i <= endDay && i <= 75; i++) {
+      const s = calcDayStats(i).overall;
+      sum7 += s; cnt7++;
+      const col = document.createElement('div');
+      col.className = 'spark-col' + (i === state.currentDay ? ' current' : '');
+      col.innerHTML = `
+        <div class="spark-bar-wrap"><div class="spark-bar" style="height:${Math.max(6, s)}%"></div></div>
+        <div class="spark-lbl">D${i}</div>
+      `;
+      col.onclick = () => { state.currentDay = i; persistState(); renderAll(); };
+      sparkBox.appendChild(col);
+    }
+    document.getElementById('avg7Val').textContent = `7d Avg: ${cnt7 ? Math.round(sum7/cnt7) : 0}%`;
+  }
+
+  function renderDiet() {
+    const d = getDayData(state.currentDay);
+    document.querySelectorAll('#dietModeSeg .seg-btn').forEach(b => {
+      b.className = 'seg-btn';
+      if (b.dataset.mode === d.dietMode) {
+        b.classList.add(d.dietMode === 'veg' ? 'active-green' : (d.dietMode === 'ekadashi' ? 'active-purple' : 'active'));
+      }
+    });
+    const cycSeg = document.getElementById('dietCycleSeg');
+    cycSeg.style.display = d.dietMode === 'ekadashi' ? 'none' : 'flex';
+    document.querySelectorAll('#dietCycleSeg .seg-btn').forEach(b => {
+      b.className = 'seg-btn' + (Number(b.dataset.cycle) === d.dietCycle ? ' active' : '');
+    });
+
+    const meals = getMealsForDay(d);
+    const list = document.getElementById('mealList');
+    list.innerHTML = '';
+    meals.forEach(m => {
+      const isDone = !!d.meals[m.id];
+      const row = document.createElement('div');
+      row.className = 'check-row' + (isDone ? ' done' : '');
+      row.innerHTML = `
+        <div class="chk-box">✓</div>
+        <div class="chk-body">
+          <div class="chk-head">
+            <span class="chk-title">${m.name}</span>
+            <span class="chk-meta">${m.kcal} kcal &bull; ${m.p}g P</span>
+          </div>
+          <div class="chk-desc">${m.desc}</div>
+        </div>
+      `;
+      row.onclick = () => { d.meals[m.id] = !d.meals[m.id]; markDirty(); };
+      list.appendChild(row);
+    });
+
+    // Alag Khaya
+    const alagChk = document.getElementById('alagChk');
+    const alagInputs = document.getElementById('alagInputs');
+    if (d.alag.on) {
+      alagChk.style.background = 'var(--accent)';
+      alagChk.style.borderColor = 'var(--accent)';
+      alagChk.style.color = '#0b0f17';
+      alagInputs.classList.remove('hidden');
+    } else {
+      alagChk.style.background = 'transparent';
+      alagChk.style.borderColor = 'var(--muted)';
+      alagChk.style.color = 'transparent';
+      alagInputs.classList.add('hidden');
+    }
+    const fInp = document.getElementById('alagFood');
+    const kInp = document.getElementById('alagKcal');
+    const pInp = document.getElementById('alagProt');
+    if (document.activeElement !== fInp) fInp.value = d.alag.food || '';
+    if (document.activeElement !== kInp) kInp.value = d.alag.kcal || '';
+    if (document.activeElement !== pInp) pInp.value = d.alag.prot || '';
+
+    const mac = calcMacros(d);
+    document.getElementById('dietTotalBadge').textContent = `${mac.kcal} kcal | ${mac.p}g P`;
+  }
+
+  function renderNutrients() {
+    const d = getDayData(state.currentDay);
+    const st = calcDayStats(state.currentDay);
+    document.getElementById('mKcal').textContent = st.mac.kcal;
+    document.getElementById('mProt').textContent = `${st.mac.p}g`;
+    document.getElementById('mCarb').textContent = `${st.mac.c}g`;
+    document.getElementById('mFat').textContent = `${st.mac.f}g`;
+    document.getElementById('mFib').textContent = `${st.mac.fib}g`;
+    document.getElementById('macroPctLbl').textContent = `${Math.min(100, Math.round((st.mac.p / 148) * 100))}% Prot`;
+
+    document.getElementById('waterValLbl').textContent = `${d.water.toFixed(2)} L`;
+    document.getElementById('waterBar').style.width = `${Math.min(100, (d.water / 4.0) * 100)}%`;
+
+    const grid = document.getElementById('microGrid');
+    grid.innerHTML = '';
+    MICROS.forEach(m => {
+      const done = !!d.micros[m.id];
+      const chip = document.createElement('div');
+      chip.className = 'micro-chip' + (done ? ' done' : '');
+      chip.innerHTML = `
+        <div><span>${m.name}</span><span class="micro-sub">${m.sub}</span></div>
+        <span style="color:${done ? 'var(--green)' : 'var(--muted)'};font-size:14px;">${done ? '✓' : '○'}</span>
+      `;
+      chip.onclick = () => { d.micros[m.id] = !d.micros[m.id]; markDirty(); };
+      grid.appendChild(chip);
+    });
+    document.getElementById('microCountLbl').textContent = `${st.microDone}/${MICROS.length}`;
+  }
+
+  function renderExercise() {
+    const d = getDayData(state.currentDay);
+    document.querySelectorAll('#exSplitSeg .seg-btn').forEach(b => {
+      b.className = 'seg-btn' + (Number(b.dataset.split) === d.exSplit ? ' active' : '');
+    });
+
+    const bw = document.getElementById('bagWeightInp');
+    if (document.activeElement !== bw) bw.value = d.bagWeight ?? 8;
+
+    const stEl = document.getElementById('stepsStatus');
+    const stBox = document.getElementById('stepsToggleBox');
+    stEl.textContent = d.steps10k ? 'Done ✓' : 'Pending';
+    stEl.style.color = d.steps10k ? 'var(--green)' : 'var(--muted)';
+    stBox.style.borderColor = d.steps10k ? 'rgba(16,185,129,0.5)' : 'var(--border)';
+
+    const split = EX_SPLITS[d.exSplit] || EX_SPLITS[0];
+    const list = document.getElementById('exList');
+    list.innerHTML = '';
+    split.items.forEach(ex => {
+      const done = !!d.exDone[ex.id];
+      const row = document.createElement('div');
+      row.className = 'check-row' + (done ? ' done' : '');
+      row.innerHTML = `
+        <div class="chk-box">✓</div>
+        <div class="chk-body">
+          <div class="chk-title">${ex.name}</div>
+          <div class="chk-desc">${ex.desc}</div>
+        </div>
+      `;
+      row.onclick = () => { d.exDone[ex.id] = !d.exDone[ex.id]; markDirty(); };
+      list.appendChild(row);
+    });
+  }
+
+  function renderVitality() {
+    const d = getDayData(state.currentDay);
+    const labels = ['0: None', '1: Weak', '2: Medium', '3: Strong', '4: Rock Solid'];
+    document.getElementById('vitTodayLbl').textContent = d.erection !== null && d.erection !== undefined ? labels[d.erection] : 'Not Logged';
+
+    document.querySelectorAll('#vitRatingGrid .rate-btn').forEach(b => {
+      const lv = Number(b.dataset.lv);
+      b.className = 'rate-btn' + (d.erection === lv ? ` sel-${lv}` : '');
+    });
+
+    // 7d avg & strong+ streak
+    let sum = 0, cnt = 0, strongStreak = 0;
+    for (let i = Math.max(1, state.currentDay - 6); i <= state.currentDay; i++) {
+      const dd = state.days[i];
+      if (dd && dd.erection !== null && dd.erection !== undefined) { sum += dd.erection; cnt++; }
+    }
+    for (let i = state.currentDay; i >= 1; i--) {
+      const dd = state.days[i];
+      if (dd && dd.erection >= 3) strongStreak++;
+      else if (i < state.currentDay) break;
+    }
+    document.getElementById('vitStatsLbl').textContent = `7d Avg: ${cnt ? (sum/cnt).toFixed(1) : '--'}/4 | Strong+: ${strongStreak}d`;
+
+    // Factors
+    const fGrid = document.getElementById('vitFactorsGrid');
+    fGrid.innerHTML = '';
+    VIT_FACTORS.forEach(vf => {
+      const done = !!d.vitFactors[vf.id];
+      const chip = document.createElement('div');
+      chip.className = 'micro-chip' + (done ? ' done' : '');
+      chip.innerHTML = `
+        <div><span>${vf.name}</span><span class="micro-sub">${vf.sub}</span></div>
+        <span style="color:${done ? 'var(--green)' : 'var(--muted)'};font-size:14px;">${done ? '✓' : '○'}</span>
+      `;
+      chip.onclick = () => { d.vitFactors[vf.id] = !d.vitFactors[vf.id]; markDirty(); };
+      fGrid.appendChild(chip);
+    });
+
+    // 75-day dot matrix
+    const mat = document.getElementById('vitMatrix');
+    mat.innerHTML = '';
+    for (let i = 1; i <= 75; i++) {
+      const dd = state.days[i];
+      const dot = document.createElement('div');
+      let cls = 'm-dot';
+      if (dd && dd.erection !== null && dd.erection !== undefined) cls += ` lv${dd.erection}`;
+      if (i === state.currentDay) cls += ' curr';
+      dot.className = cls;
+      dot.textContent = i;
+      dot.onclick = () => { state.currentDay = i; persistState(); renderAll(); };
+      mat.appendChild(dot);
+    }
+  }
+
+  function renderHabits() {
+    const d = getDayData(state.currentDay);
+    const list = document.getElementById('habitsList');
+    list.innerHTML = '';
+    let doneCount = 0;
+    HABITS.forEach(h => {
+      const done = !!d.habits[h.id];
+      if (done) doneCount++;
+      const row = document.createElement('div');
+      row.className = 'check-row' + (done ? ' done' : '');
+      row.innerHTML = `
+        <div class="chk-box">✓</div>
+        <div class="chk-body">
+          <div class="chk-title">${h.name}</div>
+          <div class="chk-desc">${h.desc}</div>
+        </div>
+      `;
+      row.onclick = () => { d.habits[h.id] = !d.habits[h.id]; markDirty(); };
+      list.appendChild(row);
+    });
+    document.getElementById('habCountLbl').textContent = `${doneCount}/${HABITS.length}`;
+    const nInp = document.getElementById('dailyNoteInp');
+    if (document.activeElement !== nInp) nInp.value = d.note || '';
+  }
+
+  function renderModalGrid() {
+    document.getElementById('modalSavedCount').textContent = countSavedDays();
+    const grid = document.getElementById('daysGrid');
+    grid.innerHTML = '';
+    for (let i = 1; i <= 75; i++) {
+      const dd = state.days[i];
+      const isSaved = dd && dd.saved;
+      const pct = dd ? calcDayStats(i).overall : 0;
+      const tile = document.createElement('div');
+      tile.className = 'day-tile' + (isSaved ? ' is-saved' : '') + (i === state.currentDay ? ' is-curr' : '');
+      tile.innerHTML = `
+        <div class="dt-num">D${i}${isSaved ? ' ✓' : ''}</div>
+        <div class="dt-pct">${pct}%</div>
+      `;
+      tile.onclick = () => {
+        state.currentDay = i;
+        persistState();
+        document.getElementById('savedModal').classList.remove('open');
+        renderAll();
+      };
+      grid.appendChild(tile);
+    }
+  }
+
+  function renderAll() {
+    renderHeader();
+    renderOverall();
+    renderDiet();
+    renderNutrients();
+    renderExercise();
+    renderVitality();
+    renderHabits();
+  }
+
+  // EVENT BINDINGS
+  document.querySelectorAll('.nav-btn').forEach(btn => {
+    btn.onclick = () => {
+      activeTab = btn.dataset.tab;
+      document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+      document.getElementById(`tab-${activeTab}`).classList.add('active');
+    };
+  });
+
+  document.getElementById('prevDayBtn').onclick = () => {
+    if (state.currentDay > 1) { state.currentDay--; persistState(); renderAll(); }
+  };
+  document.getElementById('nextDayBtn').onclick = () => {
+    if (state.currentDay < 75) { state.currentDay++; persistState(); renderAll(); }
+  };
+  document.getElementById('saveDayBtn').onclick = saveCurrentDay;
+
+  document.getElementById('openSavedBtn').onclick = () => {
+    renderModalGrid();
+    document.getElementById('savedModal').classList.add('open');
+  };
+  document.getElementById('dayPill').onclick = () => {
+    renderModalGrid();
+    document.getElementById('savedModal').classList.add('open');
+  };
+  document.getElementById('closeSavedBtn').onclick = () => {
+    document.getElementById('savedModal').classList.remove('open');
+  };
+  document.getElementById('savedModal').onclick = (e) => {
+    if (e.target.id === 'savedModal') document.getElementById('savedModal').classList.remove('open');
+  };
+
+  // Diet Mode & Cycle
+  document.querySelectorAll('#dietModeSeg .seg-btn').forEach(b => {
+    b.onclick = () => { getDayData(state.currentDay).dietMode = b.dataset.mode; markDirty(); };
+  });
+  document.querySelectorAll('#dietCycleSeg .seg-btn').forEach(b => {
+    b.onclick = () => { getDayData(state.currentDay).dietCycle = Number(b.dataset.cycle); markDirty(); };
+  });
+
+  // Alag Khaya
+  document.getElementById('alagToggle').onclick = () => {
+    const d = getDayData(state.currentDay);
+    d.alag.on = !d.alag.on;
+    markDirty();
+  };
+  document.getElementById('alagFood').oninput = (e) => { getDayData(state.currentDay).alag.food = e.target.value; markDirty(); };
+  document.getElementById('alagKcal').oninput = (e) => { getDayData(state.currentDay).alag.kcal = e.target.value; markDirty(); };
+  document.getElementById('alagProt').oninput = (e) => { getDayData(state.currentDay).alag.prot = e.target.value; markDirty(); };
+
+  // Water
+  document.getElementById('waterPlus').onclick = () => {
+    const d = getDayData(state.currentDay);
+    d.water = Math.min(6, Math.round((d.water + 0.25) * 100) / 100);
+    markDirty();
+  };
+  document.getElementById('waterMinus').onclick = () => {
+    const d = getDayData(state.currentDay);
+    d.water = Math.max(0, Math.round((d.water - 0.25) * 100) / 100);
+    markDirty();
+  };
+
+  // Exercise
+  document.querySelectorAll('#exSplitSeg .seg-btn').forEach(b => {
+    b.onclick = () => { getDayData(state.currentDay).exSplit = Number(b.dataset.split); markDirty(); };
+  });
+  document.getElementById('bagWeightInp').oninput = (e) => {
+    getDayData(state.currentDay).bagWeight = Number(e.target.value) || 0;
+    markDirty();
+  };
+  document.getElementById('stepsToggleBox').onclick = () => {
+    const d = getDayData(state.currentDay);
+    d.steps10k = !d.steps10k;
+    markDirty();
+  };
+
+  // Vitality rating
+  document.querySelectorAll('#vitRatingGrid .rate-btn').forEach(b => {
+    b.onclick = () => { getDayData(state.currentDay).erection = Number(b.dataset.lv); markDirty(); };
+  });
+
+  // Daily Note
+  document.getElementById('dailyNoteInp').oninput = (e) => {
+    getDayData(state.currentDay).note = e.target.value;
+    markDirty();
+  };
+
+  // Export / Import Backup
+  document.getElementById('exportJsonBtn').onclick = () => {
+    const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `being_powerful_backup_day${state.currentDay}.json`;
+    a.click();
+    URL.revokeObjectURL(url);
+    showToast('Backup JSON Downloaded ✓');
+  };
+
+  document.getElementById('importJsonBtn').onclick = () => {
+    document.getElementById('importFileInp').click();
+  };
+  document.getElementById('importFileInp').onchange = (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      try {
+        const parsed = JSON.parse(reader.result);
+        if (parsed && parsed.days) {
+          state = parsed;
+          persistState();
+          renderAll();
+          renderModalGrid();
+          showToast('Backup Restored ✓');
+        } else { alert('Invalid backup file.'); }
+      } catch(err) { alert('Could not read JSON file.'); }
+    };
+    reader.readAsText(file);
+    e.target.value = '';
+  };
+
+  document.getElementById('copyBackupBtn').onclick = async () => {
+    const str = JSON.stringify(state);
+    try {
+      await navigator.clipboard.writeText(str);
+      showToast('Backup Code Copied ✓');
+    } catch(e) {
+      window.prompt('Copy this backup code:', str);
+    }
+  };
+
+  document.getElementById('pasteBackupBtn').onclick = () => {
+    const code = window.prompt('Paste your Being Powerful backup code here:');
+    if (!code) return;
+    try {
+      const parsed = JSON.parse(code);
+      if (parsed && parsed.days) {
+        state = parsed;
+        persistState();
+        renderAll();
+        renderModalGrid();
+        showToast('Backup Restored ✓');
+      } else { alert('Invalid backup code.'); }
+    } catch(e) { alert('Invalid JSON backup code.'); }
+  };
+
+  // Boot
+  loadInitialState().then(() => {
+    renderAll();
+  });
+})();
+</script>
+</body>
+</html>
